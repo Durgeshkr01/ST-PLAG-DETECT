@@ -1,0 +1,373 @@
+/* Modern Login Component with Sliding Animation */
+
+main {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+/* Main Container */
+.box {
+  position: relative;
+  width: 100%;
+  max-width: 800px;
+  height: 500px;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
+  overflow: hidden;
+  display: flex;
+  transition: all 0.6s ease-in-out;
+}
+
+/* Form Boxes */
+.form-box {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px;
+  transition: all 0.6s ease-in-out;
+}
+
+.form-box.login {
+  left: 0;
+  background: rgba(255, 255, 255, 0.95);
+}
+
+.form-box.register {
+  right: 0;
+  background: rgba(255, 255, 255, 0.95);
+  transform: translateX(100%);
+}
+
+/* Toggle Animation Classes */
+.box.active .form-box.login {
+  transform: translateX(100%);
+}
+
+.box.active .form-box.register {
+  transform: translateX(0);
+}
+
+/* Form Styling */
+.form-box h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  color: #333;
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.input-box {
+  margin-bottom: 1.5rem;
+}
+
+.input-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  background: #f8f9fa;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  transition: all 0.3s ease;
+}
+
+.input-field:focus-within {
+  border-color: #667eea;
+  background: white;
+  box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+}
+
+.input-field input {
+  width: 100%;
+  padding: 15px 15px 15px 45px;
+  border: none;
+  background: transparent;
+  font-size: 1rem;
+  color: #333;
+  outline: none;
+  border-radius: 12px;
+}
+
+.input-field input::placeholder {
+  color: #6c757d;
+}
+
+.input-field i {
+  position: absolute;
+  left: 15px;
+  color: #6c757d;
+  font-size: 1.1rem;
+  z-index: 2;
+}
+
+/* Error Messages */
+.error-message {
+  color: #dc3545;
+  font-size: 0.875rem;
+  margin-top: 0.5rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.alert {
+  padding: 12px 15px;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+
+.alert-danger {
+  background: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+/* Buttons */
+.btn {
+  width: 100%;
+  padding: 15px;
+  border: none;
+  border-radius: 12px;
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  margin-top: 1rem;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* Toggle Box */
+.toggle-box {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 50%;
+  height: 100%;
+  overflow: hidden;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  transition: all 0.6s ease-in-out;
+}
+
+.box.active .toggle-box {
+  transform: translateX(-100%);
+}
+
+.toggle-panel {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  text-align: center;
+  color: white;
+  transition: all 0.6s ease-in-out;
+}
+
+.toggle-left {
+  transform: translateX(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+.toggle-right {
+  transform: translateX(0);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.box.active .toggle-left {
+  transform: translateX(0);
+  opacity: 0;
+  visibility: hidden;
+}
+
+.box.active .toggle-right {
+  transform: translateX(0);
+  opacity: 1;
+  visibility: visible;
+}
+
+.toggle-panel h1 {
+  font-size: 2rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+  color: white;
+}
+
+.toggle-panel p {
+  font-size: 1rem;
+  margin-bottom: 2rem;
+  opacity: 0.9;
+}
+
+.toggle-panel .btn {
+  background: transparent;
+  border: 2px solid white;
+  color: white;
+  width: auto;
+  padding: 12px 30px;
+  margin: 0;
+}
+
+.toggle-panel .btn:hover {
+  background: white;
+  color: #667eea;
+  transform: translateY(-2px);
+}
+
+/* Show/Hide Logic for Toggle Panels - Remove conflicting rules */
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .box {
+    max-width: 400px;
+    height: auto;
+    flex-direction: column;
+  }
+
+  .form-box {
+    position: static;
+    width: 100%;
+    height: auto;
+    padding: 30px;
+    transform: none !important;
+  }
+
+  .form-box.register {
+    display: none;
+  }
+
+  .box.active .form-box.login {
+    display: none;
+  }
+
+  .box.active .form-box.register {
+    display: flex;
+  }
+
+  .toggle-box {
+    position: static;
+    width: 100%;
+    height: 80px;
+    transform: none !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .toggle-panel {
+    position: static;
+    height: auto;
+    padding: 20px;
+    transform: none !important;
+  }
+
+  .toggle-left {
+    display: flex;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .toggle-right {
+    display: none;
+  }
+
+  .box.active .toggle-left {
+    display: none;
+  }
+
+  .box.active .toggle-right {
+    display: flex;
+    opacity: 1 !important;
+    visibility: visible !important;
+  }
+
+  .toggle-panel h1 {
+    font-size: 1.2rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .toggle-panel p {
+    font-size: 0.9rem;
+    margin-bottom: 1rem;
+  }
+}
+
+@media (max-width: 480px) {
+  main {
+    padding: 10px;
+  }
+
+  .box {
+    border-radius: 15px;
+  }
+
+  .form-box {
+    padding: 20px;
+  }
+
+  .form-box h1 {
+    font-size: 1.5rem;
+  }
+
+  .toggle-panel {
+    padding: 15px;
+  }
+}
+
+/* Loading state */
+.btn.loading {
+  pointer-events: none;
+}
+
+.btn.loading::after {
+  content: '';
+  width: 16px;
+  height: 16px;
+  border: 2px solid transparent;
+  border-top: 2px solid currentColor;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-left: 8px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

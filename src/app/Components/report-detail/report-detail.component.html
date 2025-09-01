@@ -1,0 +1,224 @@
+<div class="report-detail-container" *ngIf="report">
+  <!-- Header -->
+  <div class="report-header">
+    <div class="header-navigation">
+      <button class="back-btn" (click)="goBack()">
+        <i class="fas fa-arrow-left"></i> Back to Reports
+      </button>
+    </div>
+
+    <div class="header-content">
+      <div class="report-title">
+        <h1>{{ getReportTitle() }}</h1>
+        <div class="report-meta">
+          <span class="report-id">ID: {{ report.guid }}</span>
+          <span class="report-date">{{ report.created | date:'MMM dd, yyyy - HH:mm' }}</span>
+          <div class="report-type-badge" [class]="'type-' + report.check_type">
+            <i [class]="getTypeIcon()"></i>
+            {{ getTypeLabel() }}
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="btn btn-secondary" (click)="downloadReport()">
+          <i class="fas fa-download"></i> Download
+        </button>
+        <button class="btn btn-secondary" (click)="shareReport()">
+          <i class="fas fa-share-alt"></i> Share
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="report-content">
+    <!-- Score Overview -->
+    <div class="score-section">
+      <div class="score-card">
+        <div class="score-visual">
+          <div class="score-display">{{ (report.overall_score || 0).toFixed(1) }}%</div>
+          <div class="score-label">Overall Similarity</div>
+        </div>
+        <div class="score-details">
+          <div class="verdict-section">
+            <div class="verdict-badge" [class]="'verdict-' + report.verdict.toLowerCase()">
+              <i [class]="getVerdictIcon()"></i>
+              {{ getVerdictLabel() }}
+            </div>
+            <div class="verdict-info">
+              <p><i class="fas fa-info-circle"></i>
+              Confidence: {{ ((report.confidence || 0) * 100).toFixed(1) }}%</p>
+              <p><i class="fas fa-clock"></i>
+              Processing Time: {{ (report.processing_time || 0).toFixed(2) }}s</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Component Scores -->
+    <div class="components-section">
+      <h2 class="section-title">Component Analysis</h2>
+      <div class="components-grid">
+        <div class="component-item" *ngFor="let component of report.component_scores">
+          <div class="component-header">
+            <h4 class="component-name">{{ component.component_display }}</h4>
+            <span class="component-weight">Weight: {{ (component.weight * 100).toFixed(0) }}%</span>
+          </div>
+          <div class="component-score">
+            <div class="score-bar">
+              <div class="score-fill" [style.width.%]="component.score"></div>
+            </div>
+            <span class="score-value">{{ component.formatted_score }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Text Comparison -->
+    <div class="comparison-section">
+      <div class="section-header">
+        <h2>Text Comparison</h2>
+        <div class="comparison-controls">
+          <div class="view-toggle">
+            <button
+              [class.active]="comparisonView === 'side-by-side'"
+              (click)="comparisonView = 'side-by-side'">
+              Side by Side
+            </button>
+            <button
+              [class.active]="comparisonView === 'unified'"
+              (click)="comparisonView = 'unified'">
+              Unified
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="comparison-content" [class]="comparisonView">
+        <div class="text-panel suspicious-text">
+          <div class="panel-header">
+            <h3><i class="fas fa-file-alt"></i> Suspicious Text</h3>
+            <div class="text-stats">
+              <span><i class="fas fa-font"></i> {{ getSuspiciousWordCount() }} words</span>
+              <button class="copy-btn" (click)="copyToClipboard(report.suspicious_text)">
+                <i class="fas fa-copy"></i>
+              </button>
+            </div>
+          </div>
+          <div class="text-content">
+            <pre [innerHTML]="highlightedSuspiciousText"></pre>
+          </div>
+        </div>
+
+        <div class="text-panel source-text">
+          <div class="panel-header">
+            <h3><i class="fas fa-file-text"></i> Source Text</h3>
+            <div class="text-stats">
+              <span><i class="fas fa-font"></i> {{ getSourceWordCount() }} words</span>
+              <button class="copy-btn" (click)="copyToClipboard(report.source_text)">
+                <i class="fas fa-copy"></i>
+              </button>
+            </div>
+          </div>
+          <div class="text-content">
+            <pre [innerHTML]="highlightedSourceText"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Matching Segments -->
+  <div class="segments-section" *ngIf="report.matching_segments && report.matching_segments.length > 0">
+    <h2 class="section-title">Matching Segments ({{ report.matching_segments.length }})</h2>
+    <div class="segments-list">
+      <div class="segment-item" *ngFor="let segment of report.matching_segments; let i = index"
+           [class.expanded]="expandedSegments[i]">
+        <div class="segment-header" (click)="toggleSegment(i)">
+          <h4 class="segment-title">Match {{ i + 1 }}</h4>
+          <div class="segment-info">
+            <span class="segment-score" [class]="getScoreColorClass(segment.similarity_score)">
+              {{ segment.formatted_similarity || (segment.similarity_score + '%') }}
+            </span>
+            <i class="fas" [class.fa-chevron-down]="!expandedSegments[i]" [class.fa-chevron-up]="expandedSegments[i]"></i>
+          </div>
+        </div>
+
+        <div class="segment-content" *ngIf="expandedSegments[i]">
+          <div class="segment-comparison">
+            <div class="segment-text suspect">
+              <h5>Suspect Text:</h5>
+              <p>{{ segment.suspect_segment || 'No text available' }}</p>
+            </div>
+            <div class="segment-text source">
+              <h5>Source Text:</h5>
+              <p>{{ segment.source_segment || 'No text available' }}</p>
+            </div>
+          </div>
+
+          <div class="segment-details" *ngIf="segment.analysis_data && segment.analysis_data.length > 0">
+            <h5>Analysis Data:</h5>
+            <ul>
+              <li *ngFor="let data of segment.analysis_data">{{ data }}</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analysis Insights -->
+  <div class="insights-section" *ngIf="report.analysis_insights && report.analysis_insights.length > 0">
+    <h2 class="section-title">Analysis Insights</h2>
+    <div class="insights-grid">
+      <div class="insight-card" *ngFor="let insight of report.analysis_insights">
+        <h4 class="insight-title">Insight</h4>
+        <div class="insight-content">{{ insight.insight }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- File Details -->
+  <div class="file-details-section" *ngIf="report.suspicious_file_detail || report.source_file_detail">
+    <h2 class="section-title">File Details</h2>
+    <div class="file-details-grid">
+      <div class="file-detail-card" *ngIf="report.suspicious_file_detail">
+        <h4>Suspicious File</h4>
+        <div class="file-info">
+          <span><strong>Type:</strong> {{ report.suspicious_file_detail.file_type.toUpperCase() }}</span>
+          <span><strong>File:</strong> {{ getFileName(report.suspicious_file_detail.file) }}</span>
+        </div>
+      </div>
+
+      <div class="file-detail-card" *ngIf="report.source_file_detail">
+        <h4>Source File</h4>
+        <div class="file-info">
+          <span><strong>Type:</strong> {{ report.source_file_detail.file_type.toUpperCase() }}</span>
+          <span><strong>File:</strong> {{ getFileName(report.source_file_detail.file) }}</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div class="loading-container" *ngIf="loading">
+  <div class="loading-spinner">
+    <i class="fas fa-spinner fa-spin"></i>
+    <p>Loading report details...</p>
+  </div>
+</div>
+
+<!-- Error State -->
+<div class="error-container" *ngIf="error">
+  <div class="error-content">
+    <i class="fas fa-exclamation-triangle"></i>
+    <h3>Error Loading Report</h3>
+    <p>{{ error }}</p>
+    <button class="btn btn-primary" (click)="goBack()">
+      <i class="fas fa-arrow-left"></i> Back to Reports
+    </button>
+  </div>
+</div>
